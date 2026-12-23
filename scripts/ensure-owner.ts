@@ -13,6 +13,7 @@ dotenv.config({ path: '.env' })
 import { drizzle } from 'drizzle-orm/mysql2'
 import { eq } from 'drizzle-orm'
 import mysql from 'mysql2/promise'
+import { connectionOptions } from '../src/db/connection-options'
 import * as schema from '../src/db/schema'
 import { users } from '../src/db/schema'
 import { hashPassword } from '../src/lib/password'
@@ -34,7 +35,7 @@ async function main() {
   const email = emailSchema.parse(rawEmail.trim().toLowerCase())
   passwordSchema.parse(password)
 
-  const connection = await mysql.createConnection(url)
+  const connection = await mysql.createConnection(connectionOptions(url))
   const db = drizzle(connection, { schema, mode: 'default' })
   try {
     const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1)
