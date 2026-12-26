@@ -1,5 +1,5 @@
 import { isNull } from 'drizzle-orm'
-import type { DB } from '../client'
+import type { DB, Tx } from '../client'
 import { plans, planExercises, exercises } from '../schema'
 
 // Seed plány jsou vázané na konkrétního uživatele. Plans se seedují v bootstrap
@@ -139,7 +139,7 @@ export const PLANS: PlanSeed[] = [
   },
 ]
 
-export async function seedPlans(db: DB, userId: string): Promise<void> {
+export async function seedPlans(db: DB | Tx, userId: string): Promise<void> {
   // Načíst map name → exercise.id (curated cviky)
   const allExercises = await db.select().from(exercises).where(isNull(exercises.userId))
   const exMap = new Map(allExercises.map((e) => [e.name, e.id]))

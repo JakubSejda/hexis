@@ -7,6 +7,7 @@ import {
   decimal,
   text,
   timestamp,
+  datetime,
   date,
   boolean,
   json,
@@ -353,3 +354,18 @@ export const habitCompletions = mysqlTable(
     byUserDate: index('idx_completions_user_date').on(t.userId, t.completedOn),
   })
 )
+
+// ═══════════════════════════════════════════════════════════════════
+// INVITES (single-use links; only the token's hash is stored)
+// ═══════════════════════════════════════════════════════════════════
+
+export const invites = mysqlTable('invites', {
+  id: int('id').primaryKey().autoincrement(),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+  note: varchar('note', { length: 120 }),
+  createdBy: varchar('created_by', { length: 26 }).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  expiresAt: datetime('expires_at').notNull(),
+  usedAt: datetime('used_at'),
+  usedBy: varchar('used_by', { length: 26 }),
+})

@@ -7,6 +7,7 @@ const EnvSchema = z.object({
   NEXTAUTH_URL: z.string().url(),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  OWNER_EMAIL: z.string().optional(),
   STORAGE_ROOT: z.string().default('./uploads'),
 })
 

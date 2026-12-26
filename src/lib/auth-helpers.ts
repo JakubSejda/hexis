@@ -1,4 +1,5 @@
 import { auth } from '@/lib/auth'
+import { env } from '@/lib/env'
 
 /**
  * Returns the currently signed-in user, or null.
@@ -50,4 +51,19 @@ export async function requireOwnership<T extends { userId: string }>(
     })
   }
   return row
+}
+
+/** The owner is the account whose e-mail equals OWNER_EMAIL; there is no role column. */
+export function isOwner(user: { email?: string | null }): boolean {
+  const owner = env.OWNER_EMAIL?.trim().toLowerCase()
+  return Boolean(owner) && user.email?.toLowerCase() === owner
+}
+
+/** Returns the owner, or a 404 Response for everyone else, signed out included. */
+export async function requireOwner() {
+  const user = await getSessionUser()
+  if (!user || !isOwner(user)) {
+    return Response.json({ error: 'Not found' }, { status: 404 })
+  }
+  return user
 }

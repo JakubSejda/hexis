@@ -40,6 +40,13 @@ export function createRateLimiter(opts: RateLimitOptions) {
   return { check, reset }
 }
 
+/** Best-effort caller address behind the hosting proxy. */
+export function clientIp(headers: Headers): string {
+  return (
+    headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? headers.get('x-real-ip') ?? 'unknown'
+  )
+}
+
 /**
  * Preset limiters for various endpoints.
  * Phase 1 single-instance → state lost on restart (OK for auth).
@@ -47,4 +54,9 @@ export function createRateLimiter(opts: RateLimitOptions) {
 export const authLoginLimiter = createRateLimiter({
   limit: 5,
   windowMs: 15 * 60_000, // 15 minutes
+})
+
+export const inviteAcceptLimiter = createRateLimiter({
+  limit: 10,
+  windowMs: 15 * 60_000,
 })

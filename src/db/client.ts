@@ -11,3 +11,4 @@ const pool = mysql.createPool({
 
 export const db = drizzle(pool, { schema, mode: 'default' })
 export type DB = MySql2Database<typeof schema>
+export type Tx = Parameters<Parameters<DB['transaction']>[0]>[0]
