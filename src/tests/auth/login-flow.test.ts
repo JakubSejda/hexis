@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { drizzle, type MySql2Database } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
+import { connectionOptions } from '@/db/connection-options'
 import { eq } from 'drizzle-orm'
 import * as schema from '@/db/schema'
 import { users } from '@/db/schema'
@@ -39,7 +40,7 @@ describe('login flow (DB integration)', () => {
   let db: MySql2Database<typeof schema>
 
   beforeAll(async () => {
-    connection = await mysql.createConnection(url)
+    connection = await mysql.createConnection(connectionOptions(url))
     db = drizzle(connection, { schema, mode: 'default' })
   })
 

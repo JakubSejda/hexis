@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs'
 import { drizzle } from 'drizzle-orm/mysql2'
 import { eq } from 'drizzle-orm'
 import mysql from 'mysql2/promise'
+import { connectionOptions } from '../src/db/connection-options'
 import * as schema from '../src/db/schema'
 import { users } from '../src/db/schema'
 import { hashPassword } from '../src/lib/password'
@@ -61,7 +62,7 @@ async function main() {
     process.exit(1)
   }
 
-  const connection = await mysql.createConnection(url)
+  const connection = await mysql.createConnection(connectionOptions(url))
   const db = drizzle(connection, { schema, mode: 'default' })
 
   const created: Array<{ email: string; password: string }> = []

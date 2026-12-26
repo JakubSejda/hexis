@@ -5,12 +5,13 @@ dotenv.config({ path: '.env' })
 import { drizzle } from 'drizzle-orm/mysql2'
 import { migrate } from 'drizzle-orm/mysql2/migrator'
 import mysql from 'mysql2/promise'
+import { connectionOptions } from './connection-options'
 
 async function main() {
   const url = process.env.DATABASE_URL
   if (!url) throw new Error('DATABASE_URL required')
 
-  const connection = await mysql.createConnection(url)
+  const connection = await mysql.createConnection(connectionOptions(url))
   const db = drizzle(connection)
 
   console.log('Running migrations...')

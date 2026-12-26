@@ -5,6 +5,7 @@ dotenv.config({ path: '.env' })
 import { drizzle } from 'drizzle-orm/mysql2'
 import { eq } from 'drizzle-orm'
 import mysql from 'mysql2/promise'
+import { connectionOptions } from './connection-options'
 import * as readline from 'node:readline/promises'
 import * as schema from './schema'
 import { users } from './schema'
@@ -41,7 +42,7 @@ async function main() {
   const url = process.env.DATABASE_URL
   if (!url) throw new Error('DATABASE_URL required')
 
-  const connection = await mysql.createConnection(url)
+  const connection = await mysql.createConnection(connectionOptions(url))
   const db = drizzle(connection, { schema, mode: 'default' })
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout })

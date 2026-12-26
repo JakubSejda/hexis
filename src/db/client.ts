@@ -1,10 +1,11 @@
 import { drizzle, type MySql2Database } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
 import { env } from '@/lib/env'
+import { connectionOptions } from './connection-options'
 import * as schema from './schema'
 
 const pool = mysql.createPool({
-  uri: env.DATABASE_URL,
+  ...connectionOptions(env.DATABASE_URL),
   connectionLimit: 10,
 })
 

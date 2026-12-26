@@ -5,6 +5,7 @@ dotenv.config({ path: '.env' })
 import { drizzle } from 'drizzle-orm/mysql2'
 import { eq } from 'drizzle-orm'
 import mysql from 'mysql2/promise'
+import { connectionOptions } from '../src/db/connection-options'
 import * as schema from '../src/db/schema'
 import { users, measurements, nutritionDays } from '../src/db/schema'
 import { hashPassword } from '../src/lib/password'
@@ -16,7 +17,7 @@ async function main() {
   const url = process.env.DATABASE_URL
   if (!url) throw new Error('DATABASE_URL required')
 
-  const connection = await mysql.createConnection(url)
+  const connection = await mysql.createConnection(connectionOptions(url))
   const db = drizzle(connection, { schema, mode: 'default' })
 
   const email = 'demo@hexis.local'
