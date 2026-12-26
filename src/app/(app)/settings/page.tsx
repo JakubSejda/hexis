@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { Container, Stack, Card } from '@/components/ui'
 import { AccentSwitch } from '@/components/settings/AccentSwitch'
-import { Scale, Utensils, Download, UserCircle2 } from 'lucide-react'
+import { getSessionUser, isOwner } from '@/lib/auth-helpers'
+import { Scale, Utensils, Download, UserCircle2, UserPlus } from 'lucide-react'
 
 const ITEMS = [
   {
@@ -20,7 +21,16 @@ const ITEMS = [
   { href: '/settings/export', label: 'Export', hint: 'Download your data as ZIP', icon: Download },
 ] as const
 
-export default function SettingsIndexPage() {
+const OWNER_ITEM = {
+  href: '/settings/invites',
+  label: 'Pozvánky',
+  hint: 'Odkazy pro nové testery',
+  icon: UserPlus,
+}
+
+export default async function SettingsIndexPage() {
+  const user = await getSessionUser()
+  const items = user && isOwner(user) ? [...ITEMS, OWNER_ITEM] : ITEMS
   return (
     <Container>
       <Stack gap={4} className="py-6">
@@ -32,7 +42,7 @@ export default function SettingsIndexPage() {
           <AccentSwitch />
         </Card>
         <Stack gap={3}>
-          {ITEMS.map(({ href, label, hint, icon: Icon }) => (
+          {items.map(({ href, label, hint, icon: Icon }) => (
             <Link key={href} href={href} className="block">
               <Card padding="md" variant="interactive">
                 <div className="flex items-center gap-4">

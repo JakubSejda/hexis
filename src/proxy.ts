@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { authLoginLimiter } from '@/lib/ratelimit'
+import { authLoginLimiter, clientIp } from '@/lib/ratelimit'
 
 function originOf(url: string | undefined): string | null {
   if (!url) return null
@@ -15,12 +15,7 @@ const SENTRY_ORIGIN = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN)
 export function proxy(req: NextRequest) {
   // 1) Rate limit for credentials callback
   if (req.nextUrl.pathname === '/api/auth/callback/credentials' && req.method === 'POST') {
-    const ip =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-      req.headers.get('x-real-ip') ??
-      'unknown'
-
-    const check = authLoginLimiter.check(ip)
+    const check = authLoginLimiter.check(clientIp(req.headers))
     if (!check.allowed) {
       return new NextResponse(JSON.stringify({ error: 'Too many attempts. Try again later.' }), {
         status: 429,

@@ -41,6 +41,10 @@ Check: `https://<DOMAIN>/login` loads with the HEXIS brand block; `docker compos
 
 ## 3. Beta accounts
 
+Sign in as the owner (the account whose e-mail equals `OWNER_EMAIL`) and create an invite in Nastavení → Pozvánky. Each link works once, for 7 days, and the tester picks their own password.
+
+Without the UI, seed accounts from a shell:
+
 ```bash
 docker compose -f compose.prod.yml --env-file .env.production --profile tools run --rm \
   seed-users alice@example.com bob@example.com

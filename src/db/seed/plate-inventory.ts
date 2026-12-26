@@ -1,6 +1,5 @@
-import type { MySql2Database } from 'drizzle-orm/mysql2'
 import { eq } from 'drizzle-orm'
-import * as schema from '../schema'
+import type { DB, Tx } from '../client'
 import { plateInventories } from '../schema'
 
 export const DEFAULT_PLATE_INVENTORY = {
@@ -16,7 +15,7 @@ export const DEFAULT_PLATE_INVENTORY = {
   ],
 } as const
 
-export async function seedPlateInventory(db: MySql2Database<typeof schema>, userId: string) {
+export async function seedPlateInventory(db: DB | Tx, userId: string) {
   const existing = await db.query.plateInventories.findFirst({
     where: eq(plateInventories.userId, userId),
   })
