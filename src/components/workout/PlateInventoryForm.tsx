@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Button, Heading, NumberInput, useToast } from '@/components/ui'
+import { Button, Card, Heading, NumberInput, useToast } from '@/components/ui'
 
 type Plate = { weightKg: number; pairs: number }
 
@@ -15,8 +15,8 @@ export function PlateInventoryForm({ initial }: { initial: { barKg: number; plat
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ barKg, plates }),
     })
-    if (!res.ok) toast.show('Ulozeni selhalo', 'error')
-    else toast.show('Inventar ulozen', 'success')
+    if (!res.ok) toast.show('Uložení selhalo', 'error')
+    else toast.show('Inventář uložen', 'success')
   }
 
   const updatePlate = (idx: number, patch: Partial<Plate>) => {
@@ -26,36 +26,41 @@ export function PlateInventoryForm({ initial }: { initial: { barKg: number; plat
   return (
     <div className="flex flex-col gap-4">
       <Heading level={2}>Inventář kotoučů</Heading>
-      <div>
-        <label className="text-muted text-xs">Osa</label>
-        <NumberInput value={barKg} onChange={setBarKg} step={2.5} min={5} max={50} suffix="kg" />
-      </div>
+      <NumberInput
+        label="Osa"
+        value={barKg}
+        onChange={setBarKg}
+        step={2.5}
+        min={5}
+        max={50}
+        suffix="kg"
+      />
       <div className="flex flex-col gap-2">
-        <label className="text-muted text-xs">Talíře (párové)</label>
+        <p className="text-muted text-xs">Kotouče (v&nbsp;párech)</p>
         {plates.map((p, i) => (
-          <div key={i} className="flex items-center gap-2">
+          <Card key={i} padding="sm" className="flex flex-wrap items-center justify-between gap-2">
             <NumberInput
               value={p.weightKg}
               onChange={(v) => updatePlate(i, { weightKg: v ?? 0 })}
               step={0.25}
               suffix="kg"
             />
-            <NumberInput
-              value={p.pairs}
-              onChange={(v) => updatePlate(i, { pairs: v ?? 0 })}
-              step={1}
-              suffix="paru"
-            />
             <Button
               variant="ghost"
               size="sm"
               className="text-danger"
               onClick={() => setPlates((prev) => prev.filter((_, j) => j !== i))}
-              aria-label={`Smazat talíř ${p.weightKg} kg`}
+              aria-label={`Smazat kotouč ${p.weightKg} kg`}
             >
-              smaz
+              Smazat
             </Button>
-          </div>
+            <NumberInput
+              value={p.pairs}
+              onChange={(v) => updatePlate(i, { pairs: v ?? 0 })}
+              step={1}
+              suffix="párů"
+            />
+          </Card>
         ))}
         <Button
           variant="ghost"
@@ -63,7 +68,7 @@ export function PlateInventoryForm({ initial }: { initial: { barKg: number; plat
           className="text-system self-start"
           onClick={() => setPlates((prev) => [...prev, { weightKg: 10, pairs: 1 }])}
         >
-          + Pridat talir
+          + Přidat kotouč
         </Button>
       </div>
       <Button variant="success" size="lg" onClick={save}>

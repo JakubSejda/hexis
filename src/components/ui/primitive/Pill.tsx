@@ -107,7 +107,7 @@ export const Tag = forwardRef<HTMLSpanElement | HTMLButtonElement, TagProps>(fun
         type="button"
         data-testid="tag-remove"
         onClick={handleRemove}
-        aria-label="Remove"
+        aria-label="Odebrat"
         className={cn('inline-flex items-center justify-center px-1', VARIANT_CLASS[variant])}
       >
         <X size={12} />

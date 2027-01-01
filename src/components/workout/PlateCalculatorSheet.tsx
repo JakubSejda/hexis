@@ -30,23 +30,23 @@ export function PlateCalculatorSheet({
       : null
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Plate calculator">
+    <Sheet open={open} onOpenChange={onOpenChange} title="Kalkulačka kotoučů">
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <NumberInput value={target} onChange={setTarget} step={2.5} suffix="kg" />
-          <span className="text-muted text-xs">bar: {bar} kg</span>
+          <span className="text-muted text-xs">osa: {bar} kg</span>
         </div>
         {result ? (
           <>
             <div className="bg-border p-3 text-sm">
-              Per stranu:{' '}
+              Na&nbsp;každou stranu:{' '}
               {result.perSide.length === 0
                 ? 'žádné'
                 : result.perSide.map((p) => `${p.weightKg}×${p.count}`).join(' + ')}
             </div>
             {result.missingKg > 0 ? (
               <div className="bg-danger/20 text-danger p-2 text-xs">
-                Chybí {result.missingKg} kg v inventáři
+                Chybí {result.missingKg} kg v&nbsp;inventáři
               </div>
             ) : null}
           </>
