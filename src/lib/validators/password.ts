@@ -6,4 +6,6 @@ export const passwordChangeSchema = z.object({
   password: passwordSchema,
 })
 
+export const accountDeleteSchema = passwordChangeSchema.pick({ currentPassword: true })
+
 export const passwordResetSchema = z.object({ password: passwordSchema })
