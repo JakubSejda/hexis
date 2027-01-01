@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Container, Stack, Card } from '@/components/ui'
 import { AccentSwitch } from '@/components/settings/AccentSwitch'
 import { getSessionUser, isOwner } from '@/lib/auth-helpers'
-import { Scale, Utensils, Download, KeyRound, UserCircle2, UserPlus } from 'lucide-react'
+import { Scale, Utensils, Download, KeyRound, Trash2, UserCircle2, UserPlus } from 'lucide-react'
 
 const ITEMS = [
   {
@@ -39,9 +39,16 @@ const OWNER_ITEM = {
   icon: UserPlus,
 }
 
+const DELETE_ITEM = {
+  href: '/settings/delete',
+  label: 'Smazání účtu',
+  hint: 'Včetně všech dat a\u00a0fotek',
+  icon: Trash2,
+}
+
 export default async function SettingsIndexPage() {
   const user = await getSessionUser()
-  const items = user && isOwner(user) ? [...ITEMS, OWNER_ITEM] : ITEMS
+  const items = [...ITEMS, user && isOwner(user) ? OWNER_ITEM : DELETE_ITEM]
   return (
     <Container>
       <Stack gap={4} className="py-6">

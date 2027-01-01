@@ -1,5 +1,5 @@
-import { join, resolve } from 'node:path'
-import { mkdir, unlink } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
+import { mkdir, rm, unlink } from 'node:fs/promises'
 
 // STORAGE_ROOT points at persistent storage outside the app folder (Docker volume, hosting home dir).
 const UPLOADS_ROOT = resolve(process.env.STORAGE_ROOT ?? 'uploads')
@@ -25,4 +25,11 @@ export async function deletePhotoFiles(storageKey: string): Promise<void> {
       })
     )
   )
+}
+
+export async function deleteUserPhotos(userId: string): Promise<void> {
+  const dir = resolve(UPLOADS_ROOT, userId)
+  // An empty or odd id must never resolve to everyone's photos.
+  if (dirname(dir) !== UPLOADS_ROOT) throw new Error('Invalid user id')
+  await rm(dir, { recursive: true, force: true })
 }
