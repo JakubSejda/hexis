@@ -119,8 +119,7 @@ export function ExportClient() {
     <div className="flex flex-col gap-4">
       <Heading level={2}>Export dat</Heading>
       <p className="text-muted text-sm">
-        Stáhne ZIP archiv se všemi tvými daty ve formátu CSV (sessions, sets, measurements,
-        nutrition).
+        Stáhne ZIP archiv se všemi tvými daty ve formátu CSV: tréninky, série, měření a&nbsp;jídlo.
       </p>
       <Button
         variant="success"

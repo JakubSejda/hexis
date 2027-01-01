@@ -19,6 +19,7 @@ const OUTSIDE_THE_SHELL = [
   'src/app/page.tsx',
   'src/app/(auth)/login/login-form.tsx',
   'src/app/(auth)/invite/[token]/invite-form.tsx',
+  'src/app/(auth)/reset/[token]/reset-form.tsx',
   'src/components/shell/AppHeader.tsx',
   'src/app/offline/page.tsx',
 ]

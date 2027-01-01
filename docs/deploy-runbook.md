@@ -41,7 +41,7 @@ Check: `https://<DOMAIN>/login` loads with the HEXIS brand block; `docker compos
 
 ## 3. Beta accounts
 
-Sign in as the owner (the account whose e-mail equals `OWNER_EMAIL`) and create an invite in Nastavení → Pozvánky. Each link works once, for 7 days, and the tester picks their own password.
+Sign in as the owner (the account whose e-mail equals `OWNER_EMAIL`) and create an invite in Nastavení → Pozvánky. Each link works once, for 7 days, and the tester picks their own password. For a forgotten password, the same screen makes a 24-hour reset link; a password change signs the account out everywhere else.
 
 Without the UI, seed accounts from a shell:
 

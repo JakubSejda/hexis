@@ -60,3 +60,21 @@ export const inviteAcceptLimiter = createRateLimiter({
   limit: 10,
   windowMs: 15 * 60_000,
 })
+
+export const passwordResetLimiter = createRateLimiter({
+  limit: 10,
+  windowMs: 15 * 60_000,
+})
+
+/** Keyed by user id, so a stolen session cannot guess the current password. */
+export const passwordChangeLimiter = createRateLimiter({
+  limit: 5,
+  windowMs: 15 * 60_000,
+})
+
+export function tooManyAttempts(retryAfterMs: number): Response {
+  return Response.json(
+    { error: 'Too many attempts' },
+    { status: 429, headers: { 'retry-after': String(Math.ceil(retryAfterMs / 1000)) } }
+  )
+}
