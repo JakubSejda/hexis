@@ -1,6 +1,6 @@
 import { db } from '@/db/client'
 import { acceptInvite, isInviteOpen } from '@/lib/invites'
-import { clientIp, inviteAcceptLimiter } from '@/lib/ratelimit'
+import { clientIp, inviteAcceptLimiter, tooManyAttempts } from '@/lib/ratelimit'
 import { inviteAccountSchema } from '@/lib/validators/invites'
 
 const invalidInvite = () => Response.json({ error: 'invalid_invite' }, { status: 404 })
@@ -8,12 +8,7 @@ const invalidInvite = () => Response.json({ error: 'invalid_invite' }, { status:
 /** Public: the token is the only credential. */
 export async function POST(req: Request) {
   const check = inviteAcceptLimiter.check(clientIp(req.headers))
-  if (!check.allowed) {
-    return Response.json(
-      { error: 'Too many attempts' },
-      { status: 429, headers: { 'retry-after': String(Math.ceil(check.retryAfterMs / 1000)) } }
-    )
-  }
+  if (!check.allowed) return tooManyAttempts(check.retryAfterMs)
 
   const body = (await req.json().catch(() => null)) as { token?: unknown } | null
   const token = body?.token

@@ -65,4 +65,17 @@ describe('LoginForm', () => {
       expect(screen.getByLabelText('E-mail')).toHaveFocus()
     })
   })
+
+  it.each([
+    ['too many attempts', () => signIn.mockResolvedValue({ error: 'RateLimited' }), /Příliš mnoho/],
+    ['no connection', () => signIn.mockRejectedValue(new Error('offline')), /Zkontroluj připojení/],
+  ])('explains a failure that is not a bad password (%s)', async (_, arrange, message) => {
+    arrange()
+    render(<LoginForm />)
+    await userEvent.type(screen.getByLabelText('E-mail'), 'a@b.cz')
+    await userEvent.type(screen.getByLabelText('Heslo'), 'Spravne1')
+    await userEvent.click(screen.getByRole('button', { name: /přihlásit/i }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(push).not.toHaveBeenCalled()
+  })
 })

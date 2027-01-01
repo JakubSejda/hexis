@@ -33,12 +33,14 @@ export default function LoginForm() {
         email,
         password,
         redirect: false,
-      })
+      }).catch(() => null)
 
-      if (res?.error) {
-        setError('Neplatný email nebo heslo.')
-        return
+      if (!res)
+        return setError('Přihlášení se nepovedlo. Zkontroluj připojení a\u00a0zkus to znovu.')
+      if (res.error === 'RateLimited') {
+        return setError('Příliš mnoho pokusů. Zkus to za čtvrt hodiny.')
       }
+      if (res.error) return setError('Neplatný email nebo heslo.')
 
       router.push(callbackUrl)
       router.refresh()
@@ -94,6 +96,9 @@ export default function LoginForm() {
           Přihlásit
         </Button>
       </form>
+      <p className="text-muted mt-4 text-center text-xs">
+        Zapomenuté heslo? Napiš si o&nbsp;odkaz tomu, kdo tě pozval.
+      </p>
     </>
   )
 }

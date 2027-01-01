@@ -38,6 +38,8 @@ export const users = mysqlTable('users', {
   goalText: varchar('goal_text', { length: 120 }),
   startedAt: date('started_at', { mode: 'string' }),
   onboardedAt: timestamp('onboarded_at'),
+  // Bumped on every password change; sessions carrying an older number are signed out.
+  sessionVersion: int('session_version').default(0).notNull(),
 })
 
 export const accounts = mysqlTable(
@@ -369,3 +371,21 @@ export const invites = mysqlTable('invites', {
   usedAt: datetime('used_at'),
   usedBy: varchar('used_by', { length: 26 }),
 })
+
+// ═══════════════════════════════════════════════════════════════════
+// PASSWORD RESETS (single-use links made by the owner; a used row is deleted)
+// ═══════════════════════════════════════════════════════════════════
+
+export const passwordResets = mysqlTable(
+  'password_resets',
+  {
+    id: int('id').primaryKey().autoincrement(),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+    userId: varchar('user_id', { length: 26 }).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    expiresAt: datetime('expires_at').notNull(),
+  },
+  (t) => ({
+    byUser: index('idx_password_resets_user').on(t.userId),
+  })
+)

@@ -13,7 +13,7 @@ export const inviteCreateSchema = z.object({
 export const inviteAccountSchema = z.object({
   name: z.string().trim().min(1, 'Jméno je povinné').max(100, 'Jméno může mít nejvýš 100 znaků'),
   email: emailSchema,
-  password: passwordSchema.max(200, 'Heslo může mít nejvýš 200 znaků'),
+  password: passwordSchema,
 })
 
 export type InviteAccount = z.infer<typeof inviteAccountSchema>

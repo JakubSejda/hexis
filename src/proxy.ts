@@ -17,7 +17,9 @@ export function proxy(req: NextRequest) {
   if (req.nextUrl.pathname === '/api/auth/callback/credentials' && req.method === 'POST') {
     const check = authLoginLimiter.check(clientIp(req.headers))
     if (!check.allowed) {
-      return new NextResponse(JSON.stringify({ error: 'Too many attempts. Try again later.' }), {
+      // next-auth's signIn() reads the outcome from `url` and throws without it.
+      const url = new URL('/login?error=RateLimited', req.nextUrl.origin).href
+      return new NextResponse(JSON.stringify({ error: 'Too many attempts', url }), {
         status: 429,
         headers: {
           'content-type': 'application/json',

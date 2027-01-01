@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm'
 import type { JWT } from 'next-auth/jwt'
 import { db } from '@/db/client'
 import { users } from '@/db/schema'
+import { fetchSessionVersion } from '@/lib/account-password'
 import { env } from '@/lib/env'
 import { verifyPassword } from '@/lib/password'
 import { loginSchema } from '@/lib/validation'
@@ -60,12 +61,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async jwt({ token, user }) {
+      const version = await fetchSessionVersion(db, (user?.id ?? token.userId) as string)
       if (user) {
         token.userId = user.id as string
         token.email = user.email!
         token.level = (user as { level?: number }).level
+        token.sessionVersion = version ?? 0
+        return token
       }
-      return token
+      // Null ends the session: the password changed since sign-in, or the account is gone.
+      return version === (token.sessionVersion ?? 0) ? token : null
     },
     async session({ session, token }) {
       const t = token as JWT

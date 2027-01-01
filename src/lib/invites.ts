@@ -1,9 +1,9 @@
-import { createHash, randomBytes } from 'node:crypto'
 import { and, desc, eq, gt, isNull } from 'drizzle-orm'
 import type { DB } from '@/db/client'
 import { invites, users } from '@/db/schema'
 import { seedPlans } from '@/db/seed/plans'
 import { seedPlateInventory } from '@/db/seed/plate-inventory'
+import { hashLinkToken, newLinkToken } from '@/lib/link-token'
 import { hashPassword } from '@/lib/password'
 import { newUlid } from '@/lib/ulid'
 import type { InviteAccount } from '@/lib/validators/invites'
@@ -11,8 +11,6 @@ import type { InviteAccount } from '@/lib/validators/invites'
 const INVITE_TTL_MS = 7 * 24 * 60 * 60_000
 
 export type OpenInvite = { id: number; note: string | null; expiresAt: string }
-
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
 const isOpen = () => and(isNull(invites.usedAt), gt(invites.expiresAt, new Date()))
 
@@ -22,12 +20,11 @@ export async function createInvite(
   ownerId: string,
   note: string | null
 ): Promise<{ invite: OpenInvite; token: string }> {
-  // Hex, because chat apps drop a trailing "-" or "_" when they detect links.
-  const token = randomBytes(24).toString('hex')
+  const token = newLinkToken()
   const expiresAt = new Date(Date.now() + INVITE_TTL_MS)
   const [res] = await db
     .insert(invites)
-    .values({ tokenHash: hashToken(token), note, createdBy: ownerId, expiresAt })
+    .values({ tokenHash: hashLinkToken(token), note, createdBy: ownerId, expiresAt })
   return { invite: { id: res.insertId, note, expiresAt: expiresAt.toISOString() }, token }
 }
 
@@ -50,7 +47,7 @@ export async function isInviteOpen(db: DB, token: string): Promise<boolean> {
   const [row] = await db
     .select({ id: invites.id })
     .from(invites)
-    .where(and(eq(invites.tokenHash, hashToken(token)), isOpen()))
+    .where(and(eq(invites.tokenHash, hashLinkToken(token)), isOpen()))
     .limit(1)
   return Boolean(row)
 }
@@ -74,7 +71,7 @@ export async function acceptInvite(
       const [claim] = await tx
         .update(invites)
         .set({ usedAt: new Date(), usedBy: id })
-        .where(and(eq(invites.tokenHash, hashToken(token)), isOpen()))
+        .where(and(eq(invites.tokenHash, hashLinkToken(token)), isOpen()))
       if (claim.affectedRows !== 1) return 'invalid'
       await tx
         .insert(users)

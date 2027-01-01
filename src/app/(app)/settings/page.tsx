@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Container, Stack, Card } from '@/components/ui'
 import { AccentSwitch } from '@/components/settings/AccentSwitch'
 import { getSessionUser, isOwner } from '@/lib/auth-helpers'
-import { Scale, Utensils, Download, UserCircle2, UserPlus } from 'lucide-react'
+import { Scale, Utensils, Download, KeyRound, UserCircle2, UserPlus } from 'lucide-react'
 
 const ITEMS = [
   {
@@ -12,19 +12,30 @@ const ITEMS = [
     icon: UserCircle2,
   },
   {
+    href: '/settings/password',
+    label: 'Heslo',
+    hint: 'Změna hesla k\u00a0účtu',
+    icon: KeyRound,
+  },
+  {
     href: '/settings/plates',
-    label: 'Plates',
-    hint: 'Plate inventory for the calculator',
+    label: 'Kotouče',
+    hint: 'Co máš k\u00a0dispozici pro kalkulačku',
     icon: Scale,
   },
-  { href: '/settings/macros', label: 'Macros', hint: 'Which macros to track', icon: Utensils },
-  { href: '/settings/export', label: 'Export', hint: 'Download your data as ZIP', icon: Download },
+  { href: '/settings/macros', label: 'Makra', hint: 'Co sledovat u\u00a0jídla', icon: Utensils },
+  {
+    href: '/settings/export',
+    label: 'Export',
+    hint: 'Tvoje data v\u00a0jednom ZIPu',
+    icon: Download,
+  },
 ] as const
 
 const OWNER_ITEM = {
   href: '/settings/invites',
-  label: 'Pozvánky',
-  hint: 'Odkazy pro nové testery',
+  label: 'Pozvánky a\u00a0účty',
+  hint: 'Noví testeři a\u00a0zapomenutá hesla',
   icon: UserPlus,
 }
 

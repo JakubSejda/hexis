@@ -1,16 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Copy, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { Button, Card, ConfirmSheet, Heading, Input, Stack, useToast } from '@/components/ui'
 import type { OpenInvite } from '@/lib/invites'
-
-const CS_DATE = new Intl.DateTimeFormat('cs-CZ', {
-  day: 'numeric',
-  month: 'numeric',
-  timeZone: 'Europe/Prague',
-})
-const until = (iso: string) => CS_DATE.format(new Date(iso))
+import { ShareLinkCard, until } from './ShareLinkCard'
 
 type Created = { id: number; url: string; expiresAt: string }
 
@@ -45,15 +39,6 @@ export function InvitesClient({ initial }: { initial: OpenInvite[] }) {
       toast.show('Pozvánku se nepodařilo vytvořit', 'error')
     } finally {
       setCreating(false)
-    }
-  }
-
-  async function onCopy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url)
-      toast.show('Odkaz zkopírován', 'success')
-    } catch {
-      toast.show('Kopírování nejde, označ odkaz ručně', 'error')
     }
   }
 
@@ -96,27 +81,11 @@ export function InvitesClient({ initial }: { initial: OpenInvite[] }) {
 
       <div role="status">
         {created && (
-          <Card padding="md" className="flex flex-col gap-4">
-            <Heading level={2}>Odkaz je hotový</Heading>
-            <p className="text-muted text-sm">
-              Zkopíruj ho hned, podruhé už se nezobrazí. Platí do&nbsp;{until(created.expiresAt)}{' '}
-              a&nbsp;jde použít jednou.
-            </p>
-            <Input
-              id="invite-url"
-              label="Odkaz pro testera"
-              readOnly
-              value={created.url}
-              onFocus={(e) => e.target.select()}
-            />
-            <Button
-              variant="secondary"
-              onClick={() => onCopy(created.url)}
-              iconLeft={<Copy size={16} aria-hidden />}
-            >
-              Kopírovat odkaz
-            </Button>
-          </Card>
+          <ShareLinkCard
+            url={created.url}
+            label="Odkaz pro testera"
+            expiresAt={created.expiresAt}
+          />
         )}
       </div>
 
